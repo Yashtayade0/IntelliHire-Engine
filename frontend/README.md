@@ -1,73 +1,42 @@
-# React + TypeScript + Vite
+# IntelliHire Frontend (Vite + React)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+IntelliHire is a job matching app with resume upload and authentication. This frontend is built with Vite + React and integrates with the backend API for signup/login, resume upload, and dashboard features.
 
-Currently, two official plugins are available:
+## Features
+- Auth: Signup, login, token persistence via `useAuthStore` (Zustand)
+- Resume Upload: Upload PDF/DOCX to backend; backend extracts text and stores metadata
+- Skills & Summary: Display extracted skills and summary returned from backend
+- Job Matching: Client-side matching scores based on skill overlap
+- Modern UI: Tailwind CSS, motion components, and clean layouts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Prerequisites
+- Node.js 18+
+- Backend running at `http://localhost:5000` (see backend README or run from `backend/`)
+- Env: Create a `.env` with `VITE_API_BASE_URL=http://localhost:5000/api`
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Getting Started
+```bash
+# In frontend/
+npm install
+npm run dev
 ```
+Open http://localhost:5173
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Key Paths
+- Auth service: `src/services/AuthService.js`
+- Auth store: `src/store/auth.js`
+- Resume upload form: `src/components/UploadForm.jsx`
+- Dashboard page: `src/pages/Dashboard.jsx`
+- Matching util: `src/utils/matcher.js`
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Workflow
+1. Signup/Login to obtain a JWT (stored in localStorage)
+2. Upload resume on the Upload page
+3. Backend returns `extractedSummary` and `skills`; UI updates
+4. Dashboard computes job matches using `skills`
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Notes
+- Upload endpoint requires auth (`Authorization: Bearer <token>` is added automatically).
+- If you change backend routes, update `API_URL` and paths in `AuthService`.
+- For richer matching (weights, synonyms), consider a backend `/jobs/match` endpoint.
+
