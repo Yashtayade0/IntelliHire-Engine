@@ -1,0 +1,36 @@
+import React from 'react';
+
+const ResumeContext = React.createContext(undefined);
+
+export function ResumeProvider({ children }) {
+  const [resume, setResume] = React.useState(() => {
+    try {
+      const saved = localStorage.getItem('resume');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  React.useEffect(() => {
+    if (resume) {
+      localStorage.setItem('resume', JSON.stringify(resume));
+    } else {
+      localStorage.removeItem('resume');
+    }
+  }, [resume]);
+
+  return (
+    <ResumeContext.Provider value={{ resume, setResume }}>
+      {children}
+    </ResumeContext.Provider>
+  );
+}
+
+export function useResume() {
+  const context = React.useContext(ResumeContext);
+  if (context === undefined) {
+    throw new Error('useResume must be used within a ResumeProvider');
+  }
+  return context;
+}
