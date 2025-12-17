@@ -11,7 +11,8 @@ export function Layout() {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
 	const navItems = [
-		{ to: '/dashboard', label: 'Search', icon: Briefcase },
+		{ to: '/dashboard', label: 'Matches', icon: Briefcase },
+		{ to: '/search', label: 'Search', icon: Briefcase },
 		{ to: '/favorites', label: 'Favorites', icon: Heart },
 	];
 

@@ -5,6 +5,10 @@ import { generateToken } from "../utils/utils.js";
 import { uploadResume } from "../utils/supabase.js";
 import Resume from "../models/resume.model.js";
 import pdfParse from "pdf-parse";
+import FormData from "form-data";
+import fetch from "node-fetch";
+
+const NLP_BASE = process.env.NLP_BASE_URL || "http://127.0.0.1:8001";
 
 
 //user signup controller
@@ -116,43 +120,33 @@ export const uploadUserResume = async (req, res) => {
         const userId = req.user._id;
         const result = await uploadResume(req.file, userId);
 
-        // Extract text from PDF if applicable
+        // Send file to NLP service for processing (PDF/DOCX → text, cleaning, skills, summary)
         let extractedText = "";
-        if (req.file.mimetype === "application/pdf" && req.file.buffer) {
-            try {
-                const parsed = await pdfParse(req.file.buffer);
-                extractedText = parsed?.text || "";
-            } catch (parseErr) {
-                console.log("PDF parse error:", parseErr);
-            }
-        }
-
-        // Basic skill extraction via keyword matching
-        const KNOWN_SKILLS = [
-            "javascript","typescript","react","redux","vite","vue","angular","node","express","nestjs",
-            "python","django","flask","fastapi",
-            "java","spring","kotlin",
-            "c#","dotnet",".net","asp.net",
-            "graphql","rest","api",
-            "docker","kubernetes","terraform","aws","gcp","azure",
-            "mongodb","postgresql","mysql","sqlite","redis","elasticsearch",
-            "tailwind","css","scss","sass","html","figma",
-            "git","github","ci","cd","jest","vitest","cypress","playwright"
-        ];
-
-        const textLower = (extractedText || "").toLowerCase();
-        const skills = Array.from(new Set(
-            KNOWN_SKILLS.filter(k => textLower.includes(k))
-        ));
-
-        // Simple summary: first 2 non-empty lines or sentences
+        let skills = [];
         let extractedSummary = "";
-        if (extractedText) {
-            const sentences = extractedText
-                .split(/\n+|(?<=[.!?])\s+/)
-                .map(s => s.trim())
-                .filter(s => s.length > 0);
-            extractedSummary = sentences.slice(0, 2).join(" ");
+
+        try {
+            const fd = new FormData();
+            fd.append('file', req.file.buffer, {
+                filename: req.file.originalname || 'resume',
+                contentType: req.file.mimetype || 'application/octet-stream'
+            });
+            const resp = await fetch(`${NLP_BASE}/process`, {
+                method: 'POST',
+                body: fd,
+                headers: fd.getHeaders()
+            });
+            if (resp.ok) {
+                const data = await resp.json();
+                extractedText = data?.text || "";
+                skills = Array.isArray(data?.skills) ? data.skills : [];
+                extractedSummary = data?.summary || "";
+            } else {
+                const t = await resp.text();
+                console.log('NLP /process error:', t);
+            }
+        } catch (err) {
+            console.log('Error calling NLP /process:', err);
         }
 
         // Persist resume metadata in MongoDB
@@ -160,6 +154,8 @@ export const uploadUserResume = async (req, res) => {
             userId,
             resumeUrl: result?.publicUrl || result?.url || result?.path || "",
             resumeText: extractedText,
+            skills,
+            summary: extractedSummary
         });
 
         return res.status(200).json({

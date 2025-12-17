@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Layout } from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import UploadPage from './pages/UploadPage.jsx';
+import SearchPage from './pages/SearchPage.jsx';
 import FavoritesPage from './pages/FavoritesPage.jsx';
 import { FavoritesProvider } from './contexts/FavoritesContext.jsx';
 import { ResumeProvider } from './contexts/ResumeContext.jsx';
@@ -45,7 +46,7 @@ function App() {
 								<Route element={<Layout />}>
 									<Route path="/dashboard" element={<Dashboard />} />
 									<Route path="/upload" element={<UploadPage />} />
-									<Route path="/search" element={<Navigate to="/dashboard" replace />} />
+									<Route path="/search" element={<SearchPage />} />
 									<Route path="/job/:id" element={<Dashboard />} />
 									<Route path="/favorites" element={<FavoritesPage />} />
 								</Route>

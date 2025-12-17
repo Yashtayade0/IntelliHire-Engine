@@ -18,10 +18,10 @@ export const protectRoute = async (req,res,next)=>{
     }
 
     try {
-        console.log("Token", token)
+        // console.log("Token", token)
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-        console.log("Decoded", decoded);
+        // console.log("Decoded", decoded);
 
         const userId = decoded.id || decoded.userId || decoded._id;
         const user = await userModel.findById(userId).select('-password');

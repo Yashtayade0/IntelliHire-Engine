@@ -30,7 +30,7 @@ export default function UploadPage() {
 						<SkillsPillList skills={resume.skills} />
 					</div>
 					<div className="flex justify-end">
-						<Button onClick={() => navigate('/search')}>Find Matching Jobs</Button>
+						<Button onClick={() => navigate('/dashboard?match=1', { state: { doMatch: true } })}>Find Matching Jobs</Button>
 					</div>
 				</div>
 			)}

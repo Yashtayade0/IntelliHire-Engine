@@ -9,6 +9,8 @@ const resumeSchema = new mongoose.Schema({
   },
   resumeUrl: String,
   resumeText: String,
+  skills: [String],
+  summary: String,
   
 },{timestamps : true });
 

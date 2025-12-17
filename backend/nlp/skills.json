@@ -1,0 +1,8 @@
+[
+  "python","fastapi","flask","django","sql","postgresql","mysql","sqlite","mongodb",
+  "rest","api","graphql","docker","kubernetes","terraform","aws","gcp","azure",
+  "javascript","typescript","react","redux","vite","vue","angular","node","express","nestjs",
+  "java","spring","kotlin","c#","dotnet",".net","asp.net",
+  "tailwind","css","scss","sass","html","figma",
+  "git","github","ci","cd","jest","vitest","cypress","playwright"
+]

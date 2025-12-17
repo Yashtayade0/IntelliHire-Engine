@@ -3,6 +3,7 @@ import cors from 'cors';
 import { connectDB } from './db/index.js';
 import 'dotenv/config.js';
 import userRouter from './routes/user.routes.js';
+import jobsRouter from './routes/jobs.routes.js';
 
 
 const app = express();
@@ -35,4 +36,6 @@ await connectDB()
 
 //user routes
 app.use('/api/user', userRouter);
+//jobs matching routes
+app.use('/api/jobs', jobsRouter);
 
