@@ -136,5 +136,3 @@ cd backend/nlp
 uvicorn main:app --host 127.0.0.1 --port 8001 --reload
 ```
 
----
-If you want, I can add a minimal Postman collection or cURL examples for each endpoint.
